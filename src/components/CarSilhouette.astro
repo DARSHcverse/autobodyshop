@@ -1,0 +1,38 @@
+---
+// Stylised side profiles used until real photos are uploaded.
+import type { BodyType } from '../lib/vehicles';
+interface Props {
+  bodyType: BodyType;
+  class?: string;
+}
+const { bodyType, class: cls = '' } = Astro.props;
+const BODIES: Record<string, string> = {
+  sedan: 'M14 58 L18 46 Q22 42 34 41 L62 38 Q74 26 92 23 L128 22 Q142 23 154 36 L178 40 Q190 43 190 52 L190 58 Z',
+  hatch: 'M16 58 L18 46 Q22 42 34 41 L58 38 Q72 24 92 22 L136 22 Q146 24 152 38 L170 42 Q182 45 182 52 L182 58 Z',
+  suv: 'M12 58 L12 44 Q14 38 26 37 L50 35 Q60 20 76 18 L148 17 Q160 18 166 32 L180 36 Q190 39 190 48 L190 58 Z',
+  ute: 'M10 58 L10 42 Q12 37 24 36 L46 35 Q58 20 72 18 L112 18 Q118 19 120 34 L190 34 L190 58 Z',
+  van: 'M12 58 L12 40 Q14 30 30 26 L52 14 Q58 12 70 12 L182 12 Q190 12 190 22 L190 58 Z',
+  coupe: 'M14 58 L18 47 Q24 42 40 41 L68 38 Q86 25 104 24 L126 24 Q140 26 156 38 L180 42 Q190 45 190 52 L190 58 Z',
+};
+const key =
+  bodyType === 'SUV' || bodyType === 'People Mover' ? 'suv'
+  : bodyType === 'Ute' ? 'ute'
+  : bodyType === 'Van' ? 'van'
+  : bodyType === 'Hatchback' || bodyType === 'Wagon' ? 'hatch'
+  : bodyType === 'Coupe' || bodyType === 'Convertible' ? 'coupe'
+  : 'sedan';
+---
+<svg viewBox="0 0 200 72" class={cls} aria-hidden="true">
+  <defs>
+    <linearGradient id={`chrome-${key}`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4544" />
+      <stop offset="1" stop-color="#262222" />
+    </linearGradient>
+  </defs>
+  <path d={BODIES[key]} fill={`url(#chrome-${key})`} stroke="#d9a93f" stroke-opacity=".55" stroke-width=".8" />
+  <circle cx="50" cy="58" r="11" fill="#121011" stroke="#a39c94" stroke-width="1.2" />
+  <circle cx="156" cy="58" r="11" fill="#121011" stroke="#a39c94" stroke-width="1.2" />
+  <circle cx="50" cy="58" r="4" fill="#2a2626" />
+  <circle cx="156" cy="58" r="4" fill="#2a2626" />
+  <line x1="6" y1="69.5" x2="194" y2="69.5" stroke="#d9a93f" stroke-opacity=".35" />
+</svg>

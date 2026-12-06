@@ -1,0 +1,186 @@
+@import 'tailwindcss';
+
+/* ── Design tokens ───────────────────────────────────────────────────────────
+   Concept: "After-hours showroom". Ink-black and warm paper, a single gold
+   accent pulled from the logo, chrome greys for secondary detail.
+   All text pairings checked for WCAG AA (≥ 4.5:1).                          */
+@theme {
+  --color-ink: #121011; /* exact logo background — logo sits seamlessly */
+  --color-ink-2: #1c1919;
+  --color-ink-3: #2a2626;
+  --color-paper: #f6f3ee;
+  --color-paper-2: #ece7df;
+  --color-gold: #d9a93f; /* on ink: 8.75:1 */
+  --color-gold-soft: #f0cf7e;
+  --color-gold-ink: #8a5e14; /* gold for text on paper: 5.1:1 */
+  --color-chrome: #a39c94; /* muted text on ink: 7:1 */
+  --color-stone: #6b6560; /* muted text on paper: 5.2:1 */
+  --color-line: #ddd6cb;
+  --color-ok: #1f7a4d;
+  --color-warn: #a4560c;
+
+  --font-display: var(--font-unbounded), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-paper font-body text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 {
+    @apply font-display;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+}
+
+/* Zero-JS page transitions between pages (progressive enhancement). */
+@view-transition {
+  navigation: auto;
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[0.72rem] font-semibold tracking-[0.22em] uppercase;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply inline-block h-px w-6 bg-current opacity-70;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold whitespace-nowrap transition duration-300 ease-[var(--ease-out-expo)] active:scale-[0.98];
+  }
+  .btn-gold {
+    @apply bg-gold text-ink hover:bg-gold-soft;
+  }
+  .btn-ink {
+    @apply bg-ink text-paper hover:bg-ink-3;
+  }
+  .btn-ghost-light {
+    @apply border border-white/20 text-paper hover:border-gold hover:text-gold;
+  }
+  .btn-ghost-dark {
+    @apply border border-ink/15 text-ink hover:border-ink;
+  }
+  .link-underline {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.4s var(--ease-out-expo);
+  }
+  .link-underline:hover {
+    background-size: 100% 1px;
+  }
+  .chevron-rule {
+    /* echoes the V-shaped plate under the logo wordmark */
+    height: 14px;
+    background:
+      linear-gradient(to right, transparent, var(--color-gold) 30%, var(--color-gold) 70%, transparent) top / 100% 1px no-repeat;
+    mask: linear-gradient(#000 0 0);
+  }
+  .field {
+    @apply block w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink placeholder:text-stone/70 focus:border-ink focus:outline-none;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+  .prose-crown {
+    @apply max-w-[68ch] text-[1.0625rem] leading-relaxed text-ink/85;
+  }
+  .prose-crown h2 {
+    @apply mt-12 mb-4 text-2xl text-ink sm:text-3xl;
+  }
+  .prose-crown h3 {
+    @apply mt-8 mb-2 font-body text-lg font-semibold tracking-normal text-ink;
+  }
+  .prose-crown p {
+    @apply mb-4;
+  }
+  .prose-crown ul {
+    @apply mb-5 list-none space-y-2 pl-0;
+  }
+  .prose-crown li {
+    @apply relative pl-6;
+  }
+  .prose-crown li::before {
+    content: '';
+    @apply absolute top-[0.7em] left-0 h-[2px] w-3 bg-gold;
+  }
+  .prose-crown a {
+    @apply font-medium text-gold-ink underline underline-offset-4;
+  }
+}
+
+/* ── Motion: scroll-driven reveals, CSS only, off for reduced motion ─────── */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+  .ticker-track {
+    animation: ticker 60s linear infinite;
+  }
+  .ticker:hover .ticker-track {
+    animation-play-state: paused;
+  }
+  .rise {
+    animation: rise 0.9s var(--ease-out-expo) both;
+  }
+  .rise-2 {
+    animation: rise 0.9s 0.12s var(--ease-out-expo) both;
+  }
+  .rise-3 {
+    animation: rise 0.9s 0.24s var(--ease-out-expo) both;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}

@@ -1,125 +1,67 @@
-# Crown Auto Trading — Next.js Website
+# Crown Auto Trading — website & inventory admin
 
-A full-featured, SEO-optimised website for Crown Auto Trading built with **Next.js 14**, **Tailwind CSS**, and best-practice SEO metadata.
+Used car dealer and workshop website for **crownautotrading.com.au** (37 Corners Drive, Tarneit VIC 3029).
 
----
+**Stack:** Astro 7 · TypeScript (strictest) · Tailwind CSS 4 · React 19 (admin only) · Vercel (hosting + Blob storage) · Zod
 
-## 🚀 Getting Started
+- Marketing pages are prerendered static HTML with almost no JavaScript.
+- Inventory, car pages, sitemap and the admin are rendered on demand and cached at Vercel's edge for 60 s, so admin changes go live within about a minute.
+- Cars and photos are stored in **Vercel Blob**. Every save keeps a dated backup for 30 days (`inventory/backups/`).
 
-### 1. Install dependencies
+## Commands
+
 ```bash
 npm install
+npm run dev      # http://localhost:4321
+npm test         # unit tests (auth, validation, storage)
+npm run build    # type-check + production build
 ```
 
-### 2. Run the development server
-```bash
-npm run dev
+## Environment variables
+
+Copy `.env.example` to `.env` for local work, and set the same values in **Vercel → Project → Settings → Environment Variables**.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `ADMIN_PASSWORD` | yes | Password for `/admin` |
+| `ADMIN_SESSION_SECRET` | yes | 32+ random characters used to sign admin sessions (`openssl rand -base64 48`) |
+| `BLOB_READ_WRITE_TOKEN` | yes | Added automatically when a Blob store is connected to the project |
+| `RESEND_API_KEY`, `ENQUIRY_TO_EMAIL`, `ENQUIRY_FROM_EMAIL` | for enquiry form | Website enquiries are emailed via [Resend](https://resend.com). Without these, the form asks people to call instead. |
+
+> The old site's admin password (`crown2024`) was visible in the browser code. It is no longer used, so choose a new, strong password.
+
+## Managing cars (admin)
+
+1. Go to `https://crownautotrading.com.au/admin` and sign in.
+2. **Add a car** → fill in the details → add photos (drag and drop, reorder, first photo = cover) → **Add car**.
+3. In the list you can change **status** (Available / Reserved / Sold / Draft) and **Feature** a car in one click. Use **Edit** for everything else.
+4. **Sold** cars disappear from listings, and their page shows a "Sold" notice (hidden from Google). **Draft** cars are hidden entirely.
+5. **Delete** removes the car and its photos permanently. Prefer *Sold* if you want to keep a record.
+
+Photos are resized in the browser before upload, so phone photos are fine. Cars saved by the old admin are imported automatically the first time the new site reads the inventory.
+
+## Editing site content
+
+- Business details, hours, service areas, LMCT/ABN, social links: `src/lib/site.ts`
+- Workshop service pages (copy, FAQs, SEO titles): `src/data/services.ts`
+- Page copy: `src/pages/*.astro`
+- Design tokens (colours, fonts): `src/styles/global.css`, `astro.config.mjs`
+
+## Project structure
+
+```
+src/
+  pages/            routes (index, inventory/[slug], services/[slug], admin, api/…)
+  components/       UI (Header, Footer, VehicleCard, EnquiryForm, admin/AdminApp.tsx)
+  lib/              site config, vehicle model, Blob storage, auth, JSON-LD schema
+  data/             services content, seed inventory
+  middleware.ts     admin auth gate + security headers
+tests/              node:test unit tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+## SEO checklist after launch
 
-### 3. Build for production
-```bash
-npm run build
-npm start
-```
-
----
-
-## 📁 Project Structure
-
-```
-crown-auto/
-├── app/
-│   ├── layout.tsx          # Root layout — global SEO metadata, fonts, structured data
-│   ├── page.tsx            # Homepage
-│   ├── globals.css         # Global styles + animations
-│   ├── sitemap.ts          # Auto-generated sitemap.xml
-│   ├── robots.ts           # Auto-generated robots.txt
-│   ├── not-found.tsx       # Custom 404 page
-│   ├── components/
-│   │   ├── Navbar.tsx
-│   │   ├── Footer.tsx
-│   │   ├── HeroSection.tsx
-│   │   ├── StatsSection.tsx
-│   │   ├── ServicesPreview.tsx
-│   │   ├── FeaturedInventory.tsx
-│   │   ├── WhyChooseUs.tsx
-│   │   ├── Testimonials.tsx
-│   │   └── CTABanner.tsx
-│   ├── inventory/
-│   │   └── page.tsx        # Full inventory listing with filters
-│   ├── services/
-│   │   └── page.tsx        # Services detail page
-│   ├── about/
-│   │   └── page.tsx        # About us with team & timeline
-│   └── contact/
-│       ├── page.tsx        # Server wrapper (metadata)
-│       └── ContactForm.tsx # Interactive contact form
-├── tailwind.config.js
-├── next.config.js
-└── tsconfig.json
-```
-
----
-
-## 🔍 SEO Features
-
-- ✅ **Next.js Metadata API** — per-page title, description, keywords
-- ✅ **Open Graph tags** — rich previews on Facebook, LinkedIn, WhatsApp
-- ✅ **Twitter Card meta tags**
-- ✅ **JSON-LD structured data** — AutoDealer schema for Google rich results
-- ✅ **sitemap.xml** — auto-generated via `app/sitemap.ts`
-- ✅ **robots.txt** — auto-generated via `app/robots.ts`
-- ✅ **Canonical URLs** — prevents duplicate content
-- ✅ **Google verification meta tag** placeholder
-- ✅ **Semantic HTML** — proper h1/h2 hierarchy throughout
-- ✅ **Mobile-responsive** — all pages fully responsive
-
----
-
-## 🎨 Design System
-
-**Colors:**
-- Gold: `#fbbf24` / `#f59e0b` / `#d97706`
-- Background: `#050505` / `#0a0a0a`
-- Card: `#111111`
-
-**Fonts:**
-- Display: Playfair Display (serif)
-- Body: Rajdhani (sans-serif)
-
----
-
-## ⚙️ Customisation Checklist
-
-- [ ] Replace `crownautotrading.com.au` with your actual domain
-- [ ] Add real vehicle photos to inventory cards
-- [ ] Connect contact form to your email (Resend, EmailJS, or Formspree)
-- [ ] Embed real Google Maps iframe in Contact page
-- [ ] Add real Google verification code in `layout.tsx`
-- [ ] Add your Facebook Pixel / Google Analytics in `layout.tsx`
-- [ ] Upload `/public/og-image.jpg` (1200×630px) for social sharing
-- [ ] Add `/public/favicon.ico` and `/public/apple-touch-icon.png`
-- [ ] Update ABN in Footer
-- [ ] Add real Google reviews (or connect to Google Places API)
-
----
-
-## 📦 Deploy to Vercel (Recommended)
-
-```bash
-npm install -g vercel
-vercel
-```
-
-Or connect your GitHub repo at [vercel.com](https://vercel.com) for automatic deployments.
-
----
-
-## 📞 Business Info Used
-
-- **Address:** 37 Corners Drive, Thane, VIC 3029
-- **Phone:** 0450 758 282
-- **Email:** info@crownautotrading.com.au
-- **Hours:** Mon–Fri 9am–6pm, Sat 9am–5pm
+- Verify the domain in Google Search Console and submit `https://crownautotrading.com.au/sitemap.xml`.
+- Make sure the name, address and phone on the Google Business Profile match `src/lib/site.ts` exactly.
+- Set `googleReviewsUrl`, `lmct`, `abn` and social links in `src/lib/site.ts`.
+- Upload real photos for every car. Listings with photos earn far more clicks and enquiries.

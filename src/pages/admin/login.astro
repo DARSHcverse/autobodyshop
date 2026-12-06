@@ -1,0 +1,33 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Logo from '../../components/Logo.astro';
+import { authConfigError, isAuthenticated } from '../../lib/auth';
+
+export const prerender = false;
+
+if (isAuthenticated(Astro.cookies)) return Astro.redirect('/admin', 303);
+
+const MESSAGES: Record<string, string> = {
+  invalid: 'That password isn’t right. Please try again.',
+  locked: 'Too many attempts. Please wait 15 minutes and try again.',
+  config: 'Admin login isn’t set up yet. Add ADMIN_PASSWORD and ADMIN_SESSION_SECRET in Vercel → Settings → Environment Variables.',
+};
+const configError = authConfigError();
+const error = MESSAGES[Astro.url.searchParams.get('error') ?? ''] ?? (configError ? MESSAGES.config : '');
+---
+<AdminLayout title="Sign in">
+  <main class="grid min-h-dvh place-items-center bg-ink px-5">
+    <div class="w-full max-w-sm">
+      <Logo height={150} priority class="mx-auto h-36 w-auto" />
+      <form method="post" action="/api/admin/login" class="mt-6 rounded-[var(--radius-card)] bg-paper p-7">
+        <h1 class="text-xl">Inventory admin</h1>
+        <p class="mt-1 text-sm text-stone">Sign in to manage cars on the website.</p>
+        <label for="password" class="label mt-6">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required class="field" autofocus />
+        {error && <p class="mt-3 rounded-lg bg-warn/10 px-3 py-2 text-sm text-warn" role="alert">{error}</p>}
+        <button class="btn btn-ink mt-6 w-full">Sign in</button>
+      </form>
+      <p class="mt-6 text-center text-sm"><a href="/" class="text-chrome hover:text-paper">← Back to website</a></p>
+    </div>
+  </main>
+</AdminLayout>

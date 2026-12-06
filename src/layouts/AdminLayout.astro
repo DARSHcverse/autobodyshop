@@ -1,0 +1,22 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+interface Props {
+  title: string;
+}
+---
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{Astro.props.title} · Crown Admin</title>
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <Font cssVariable="--font-unbounded" />
+    <Font cssVariable="--font-inter" preload />
+  </head>
+  <body class="min-h-dvh bg-paper">
+    <slot />
+  </body>
+</html>

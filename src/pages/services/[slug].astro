@@ -1,0 +1,85 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import Icon from '../../components/Icon.astro';
+import { SERVICES, type Service } from '../../data/services';
+import { BUSINESS_ID, breadcrumbSchema, faqSchema } from '../../lib/schema';
+import { SITE } from '../../lib/site';
+
+export const getStaticPaths = (() => SERVICES.map((service) => ({ params: { slug: service.slug }, props: { service } }))) satisfies GetStaticPaths;
+
+const { service: s } = Astro.props as { service: Service };
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Workshop', href: '/services' },
+  { name: s.name, href: `/services/${s.slug}` },
+];
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.name,
+  description: s.metaDescription,
+  provider: { '@id': BUSINESS_ID },
+  areaServed: SITE.serviceAreas.map((a) => ({ '@type': 'Place', name: `${a}, VIC` })),
+  url: `${SITE.url}/services/${s.slug}`,
+};
+const others = SERVICES.filter((x) => x.slug !== s.slug);
+const topicFor: Record<string, string> = {
+  'roadworthy-certificates': 'Roadworthy certificate',
+  'pre-purchase-inspections': 'Pre-purchase inspection',
+  'trade-ins': 'Trade-in',
+};
+---
+<BaseLayout title={s.metaTitle} description={s.metaDescription} schema={[breadcrumbSchema(crumbs), serviceSchema, faqSchema(s.faqs)]}>
+  <PageHero eyebrow={`Workshop · ${SITE.address.suburb}`} title={`${s.name} in Tarneit`} lead={s.intro} crumbs={crumbs}>
+    <div class="rise-3 mt-8 flex flex-wrap gap-3">
+      <a href={SITE.phoneHref} class="btn btn-gold"><Icon name="phone" class="size-4" />Call {SITE.phone}</a>
+      <a href="#book" class="btn btn-ghost-light">Request a booking</a>
+    </div>
+  </PageHero>
+
+  <section class="container-x grid gap-14 py-20 sm:py-24 lg:grid-cols-[1.2fr_0.8fr]">
+    <div class="prose-crown">
+      {s.body.map((b) => (
+        <>
+          <h2>{b.heading}</h2>
+          <p>{b.text}</p>
+        </>
+      ))}
+      <h2>Other workshop services</h2>
+      <ul>
+        {others.map((o) => <li><a href={`/services/${o.slug}`}>{o.name}</a>: {o.short}</li>)}
+      </ul>
+    </div>
+    <aside class="lg:sticky lg:top-24 lg:self-start">
+      <div class="rounded-[var(--radius-card)] bg-ink p-8 text-paper">
+        <h2 class="text-xl">What’s included</h2>
+        <ul class="mt-6 space-y-3">
+          {s.includes.map((x) => <li class="flex gap-3 text-paper/90"><Icon name="check" class="mt-0.5 size-5 shrink-0 text-gold" />{x}</li>)}
+        </ul>
+        <div class="mt-8 border-t border-white/10 pt-6 text-sm text-chrome">
+          <p class="flex gap-2"><Icon name="clock" class="size-4 shrink-0 text-gold" />Mon–Fri 9–6 · Sat 9–5</p>
+          <p class="mt-2 flex gap-2"><Icon name="pin" class="size-4 shrink-0 text-gold" />{SITE.address.street}, {SITE.address.suburb}</p>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section id="book" class="container-x pb-8" aria-labelledby="book-title">
+    <div class="grid gap-10 rounded-[var(--radius-card)] border border-line bg-white p-6 sm:p-10 lg:grid-cols-[0.8fr_1.2fr]">
+      <div>
+        <p class="eyebrow text-gold-ink">Book in</p>
+        <h2 id="book-title" class="mt-4 text-3xl">Request a booking</h2>
+        <p class="mt-4 text-ink/75">Send your details and we’ll call back to confirm a time. Or call {SITE.phone}.</p>
+      </div>
+      <EnquiryForm topic={topicFor[s.slug] ?? 'Servicing / repairs'} id="service-enquiry" />
+    </div>
+  </section>
+
+  <Faq faqs={s.faqs} title={`${s.name}: common questions`} />
+  <CtaBand />
+</BaseLayout>

@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import Icon from '../components/Icon.astro';
+import { breadcrumbSchema } from '../lib/schema';
+import { SITE, fullAddress } from '../lib/site';
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Contact', href: '/contact' },
+];
+const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`Crown Auto Trading, ${fullAddress}`)}&output=embed`;
+---
+<BaseLayout
+  title="Contact Crown Auto Trading | 37 Corners Drive, Tarneit VIC 3029"
+  description={`Call ${SITE.phone}, visit us at ${fullAddress}, or send an enquiry. Open Mon–Fri 9am–6pm, Sat 9am–5pm, Sunday by appointment.`}
+  schema={[breadcrumbSchema(crumbs)]}
+>
+  <PageHero eyebrow="Contact" title="Call, text or drop in." lead="Questions about a car, a service booking or selling your car? We usually reply the same day." crumbs={crumbs} />
+
+  <section class="container-x grid gap-10 py-20 sm:py-24 lg:grid-cols-[0.85fr_1.15fr]">
+    <div class="space-y-4">
+      <a href={SITE.phoneHref} class="group flex items-center gap-5 rounded-[var(--radius-card)] bg-ink p-6 text-paper">
+        <span class="grid size-12 place-items-center rounded-full bg-gold text-ink"><Icon name="phone" /></span>
+        <span><span class="block text-sm text-chrome">Call or text</span><span class="font-display text-2xl">{SITE.phone}</span></span>
+      </a>
+      <a href={`mailto:${SITE.email}`} class="flex items-center gap-5 rounded-[var(--radius-card)] border border-line bg-white p-6">
+        <span class="grid size-12 place-items-center rounded-full bg-paper-2"><Icon name="mail" /></span>
+        <span class="min-w-0"><span class="block text-sm text-stone">Email</span><span class="block font-semibold break-all">{SITE.email}</span></span>
+      </a>
+      <a href={SITE.mapsUrl} target="_blank" rel="noopener" class="flex items-center gap-5 rounded-[var(--radius-card)] border border-line bg-white p-6">
+        <span class="grid size-12 place-items-center rounded-full bg-paper-2"><Icon name="pin" /></span>
+        <span><span class="block text-sm text-stone">Visit · Get directions</span><span class="font-semibold">{fullAddress}</span></span>
+      </a>
+      <div class="rounded-[var(--radius-card)] border border-line bg-white p-6">
+        <h2 class="flex items-center gap-2 font-body text-base font-semibold"><Icon name="clock" class="size-5" />Opening hours</h2>
+        <dl class="mt-4 space-y-2 text-sm">
+          {SITE.hours.map((h) => <div class="flex justify-between border-b border-line pb-2"><dt class="text-stone">{h.label}</dt><dd class="font-medium">{h.display}</dd></div>)}
+        </dl>
+      </div>
+    </div>
+    <div class="rounded-[var(--radius-card)] border border-line bg-white p-6 sm:p-10">
+      <h2 class="text-2xl">Send an enquiry</h2>
+      <p class="mt-2 mb-8 text-stone">Tell us what you need and the best number to reach you.</p>
+      <EnquiryForm id="contact" />
+    </div>
+  </section>
+
+  <!-- Map loads only on request: keeps the page fast and avoids Google cookies until the visitor opts in. -->
+  <section class="container-x pb-20" aria-label="Map">
+    <div class="relative grid aspect-[16/9] place-items-center overflow-hidden rounded-[var(--radius-card)] bg-ink text-paper sm:aspect-[21/8]" id="map-slot">
+      <div class="text-center">
+        <p class="font-display text-2xl">{SITE.address.street}, {SITE.address.suburb}</p>
+        <div class="mt-5 flex flex-wrap justify-center gap-3">
+          <button type="button" class="btn btn-gold" id="load-map" data-src={mapEmbed}>Show map</button>
+          <a href={SITE.mapsUrl} target="_blank" rel="noopener" class="btn btn-ghost-light">Open in Google Maps</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.getElementById('load-map')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const iframe = document.createElement('iframe');
+    iframe.src = btn.dataset.src!;
+    iframe.title = 'Map showing Crown Auto Trading in Tarneit';
+    iframe.className = 'absolute inset-0 size-full border-0';
+    iframe.loading = 'lazy';
+    iframe.referrerPolicy = 'no-referrer-when-downgrade';
+    document.getElementById('map-slot')!.replaceChildren(iframe);
+  });
+</script>

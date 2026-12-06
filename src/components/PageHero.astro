@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  crumbs: { name: string; href: string }[];
+}
+const { eyebrow, title, lead, crumbs } = Astro.props;
+---
+<section class="relative overflow-hidden bg-ink text-paper">
+  <div class="pointer-events-none absolute -top-40 right-[-10%] size-[36rem] rounded-full bg-gold/10 blur-3xl"></div>
+  <div class="container-x relative pt-10 pb-16 sm:pt-14 sm:pb-20">
+    <nav aria-label="Breadcrumb">
+      <ol class="flex flex-wrap items-center gap-1.5 text-sm text-chrome">
+        {crumbs.map((c, i) => (
+          <li class="flex items-center gap-1.5">
+            {i < crumbs.length - 1 ? <a href={c.href} class="hover:text-paper">{c.name}</a> : <span aria-current="page" class="text-paper/90">{c.name}</span>}
+            {i < crumbs.length - 1 && <Icon name="arrow" class="size-3.5 opacity-60" />}
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <p class="eyebrow rise mt-10 text-gold">{eyebrow}</p>
+    <h1 class="rise-2 mt-4 max-w-4xl text-4xl sm:text-5xl lg:text-6xl">{title}</h1>
+    {lead && <p class="rise-3 mt-6 max-w-2xl text-lg leading-relaxed text-chrome">{lead}</p>}
+    <slot />
+  </div>
+</section>

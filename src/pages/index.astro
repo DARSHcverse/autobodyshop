@@ -1,0 +1,203 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import VehicleCard from '../components/VehicleCard.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { readInventory } from '../lib/inventory-store';
+import { BODY_TYPES, formatPrice, publicVehicles } from '../lib/vehicles';
+import { SITE } from '../lib/site';
+import { SERVICES } from '../data/services';
+import { faqSchema } from '../lib/schema';
+import { cachePublic } from '../lib/http';
+
+export const prerender = false;
+cachePublic(Astro.response.headers);
+
+const stock = publicVehicles(await readInventory());
+const featured = stock.slice(0, 6);
+const bodyTypes = BODY_TYPES.filter((b) => stock.some((v) => v.bodyType === b));
+const PRICE_STEPS = [10000, 15000, 20000, 25000, 30000, 40000, 50000];
+
+const faqs = [
+  { q: 'Where are you located?', a: `We’re at ${SITE.address.street}, ${SITE.address.suburb} VIC ${SITE.address.postcode}, in Melbourne’s west, close to Truganina, Hoppers Crossing, Werribee and Point Cook.` },
+  { q: 'Can I trade in my current car?', a: 'Yes. Bring it along when you come to look at our cars and we’ll appraise it on the spot, then take its value off the price of your next car.' },
+  { q: 'Do you buy cars outright?', a: 'Yes, we buy good-quality used cars even if you’re not buying one from us. Send us the details or call for an appraisal.' },
+  { q: 'Can you service my car after I buy it?', a: 'Yes. We have our own workshop for log book servicing, mechanical repairs, roadworthy certificates and pre-purchase inspections.' },
+  { q: 'Are your prices drive away?', a: 'Each listing shows whether the price is drive away or excludes government charges. If you’re unsure, just ask.' },
+];
+
+const pillars = [
+  { icon: 'search', title: 'Buy', text: 'Hand-picked used cars, priced clearly and ready to inspect and drive.', href: '/inventory', cta: 'Browse cars' },
+  { icon: 'dollar', title: 'Sell', text: 'Get a fair offer for your car, with no listing fees or strangers at your door.', href: '/sell-your-car', cta: 'Get an offer' },
+  { icon: 'swap', title: 'Trade', text: 'Trade in your current car and drive away in your next one in a single visit.', href: '/services/trade-ins', cta: 'How trade-ins work' },
+  { icon: 'wrench', title: 'Service', text: 'Log book servicing, repairs and roadworthies from our own workshop.', href: '/services', cta: 'Workshop services' },
+] as const;
+---
+<BaseLayout
+  title="Used Cars Tarneit | Buy, Sell & Service | Crown Auto Trading"
+  description={`Quality used cars for sale in Tarneit, Melbourne’s west. ${stock.length} cars in stock. Trade-ins, we buy cars, plus log book servicing & roadworthies. Call ${SITE.phone}.`}
+  canonicalPath="/"
+  schema={[faqSchema(faqs)]}
+>
+  <!-- HERO -->
+  <section class="relative overflow-hidden bg-ink text-paper">
+    <div class="pointer-events-none absolute top-1/2 right-[-20%] size-[60rem] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(217,169,63,0.16),transparent_60%)]"></div>
+    <div class="container-x relative grid items-center gap-10 pt-10 pb-14 lg:grid-cols-[1.15fr_1fr] lg:pt-16 lg:pb-24">
+      <div>
+        <p class="eyebrow rise text-gold">Tarneit · Melbourne’s west</p>
+        <h1 class="rise-2 mt-5 text-[2.6rem] leading-[0.98] sm:text-6xl xl:text-[5.2rem]">
+          Used cars, <span class="text-gold">done properly.</span>
+        </h1>
+        <p class="rise-3 mt-6 max-w-xl text-lg leading-relaxed text-chrome sm:text-xl">
+          Quality used cars for sale in Tarneit, plus our own workshop for servicing and roadworthies. Buy, sell, trade or service, all in one place.
+        </p>
+
+        <form action="/inventory" method="get" class="rise-3 mt-9 grid max-w-xl gap-2 rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-2 sm:grid-cols-[1fr_1fr_auto]" role="search" aria-label="Search cars for sale">
+          <label class="sr-only" for="hero-body">Body type</label>
+          <select id="hero-body" name="body" class="min-h-12 rounded-2xl bg-ink-2 px-4 text-paper">
+            <option value="">Any body type</option>
+            {bodyTypes.map((b) => <option value={b}>{b}</option>)}
+          </select>
+          <label class="sr-only" for="hero-price">Max price</label>
+          <select id="hero-price" name="maxPrice" class="min-h-12 rounded-2xl bg-ink-2 px-4 text-paper">
+            <option value="">Any price</option>
+            {PRICE_STEPS.map((p) => <option value={p}>Under {formatPrice(p)}</option>)}
+          </select>
+          <button class="btn btn-gold rounded-2xl"><Icon name="search" class="size-4" />Search {stock.length} cars</button>
+        </form>
+
+        <dl class="mt-10 grid max-w-xl grid-cols-3 gap-6 border-t border-white/10 pt-6 text-sm">
+          <div><dt class="text-chrome">In stock now</dt><dd class="mt-1 font-display text-2xl text-paper">{stock.length}</dd></div>
+          <div><dt class="text-chrome">Open</dt><dd class="mt-1 font-display text-2xl text-paper">6 days</dd></div>
+          <div><dt class="text-chrome">Workshop</dt><dd class="mt-1 font-display text-2xl text-paper">On site</dd></div>
+        </dl>
+      </div>
+      <div class="relative hidden lg:block">
+        <Logo height={560} priority class="mx-auto h-auto w-full max-w-[38rem] [mask-image:radial-gradient(ellipse_closest-side,#000_72%,transparent)]" />
+      </div>
+    </div>
+
+    <!-- Stock ticker -->
+    {stock.length > 0 && (
+      <div class="ticker overflow-hidden border-y border-white/10 bg-ink-2 py-4" aria-hidden="true">
+        <div class="ticker-track flex w-max gap-12 whitespace-nowrap">
+          {[...stock, ...stock].map((v) => (
+            <span class="flex items-center gap-3 font-display text-sm tracking-tight text-paper/80 uppercase">
+              <span class="text-gold">◆</span>{v.year} {v.make} {v.model}<span class="text-gold">{formatPrice(v.price)}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+
+  <!-- FEATURED STOCK -->
+  <section class="container-x py-20 sm:py-28" aria-labelledby="stock-title">
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="eyebrow text-gold-ink">On the lot now</p>
+        <h2 id="stock-title" class="mt-4 text-4xl sm:text-5xl">Cars for sale in Tarneit</h2>
+      </div>
+      <a href="/inventory" class="btn btn-ghost-dark self-start sm:self-auto">View all {stock.length} cars <Icon name="arrow" class="size-4" /></a>
+    </div>
+    {featured.length ? (
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        {featured.map((v) => <div class="reveal"><VehicleCard vehicle={v} /></div>)}
+      </div>
+    ) : (
+      <p class="mt-10 rounded-2xl border border-dashed border-line p-10 text-center text-stone">New stock is on its way. Call {SITE.phone} to hear what’s coming in.</p>
+    )}
+  </section>
+
+  <!-- ONE STOP -->
+  <section class="bg-paper-2 py-20 sm:py-28" aria-labelledby="pillars-title">
+    <div class="container-x">
+      <p class="eyebrow text-gold-ink">One stop</p>
+      <h2 id="pillars-title" class="mt-4 max-w-3xl text-4xl sm:text-5xl">Everything your car needs, from one team.</h2>
+      <div class="mt-14 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        {pillars.map((p, i) => (
+          <a href={p.href} class="group reveal flex flex-col bg-paper p-7 transition-colors hover:bg-white sm:p-8">
+            <span class="font-display text-sm text-ink/70">0{i + 1}</span>
+            <Icon name={p.icon} class="mt-8 size-8 text-gold-ink" />
+            <h3 class="mt-6 text-3xl">{p.title}</h3>
+            <p class="mt-3 leading-relaxed text-ink/75">{p.text}</p>
+            <span class="mt-8 inline-flex items-center gap-2 text-sm font-semibold">
+              {p.cta}<Icon name="arrow" class="size-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="container-x py-20 sm:py-28" aria-labelledby="how-title">
+    <div class="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+      <div class="lg:sticky lg:top-28 lg:self-start">
+        <p class="eyebrow text-gold-ink">Buying with us</p>
+        <h2 id="how-title" class="mt-4 text-4xl sm:text-5xl">Simple, upfront, no pressure.</h2>
+        <p class="mt-6 max-w-md text-lg leading-relaxed text-ink/75">Every car is listed with its price, kilometres and key details. Ask anything before you visit. We’d rather you buy the right car than a fast one.</p>
+      </div>
+      <ol class="space-y-4">
+        {[
+          ['Find a car you like', 'Browse our stock online. Every listing shows the price, kilometres and full specs.'],
+          ['Call, text or enquire', 'Ask questions, check it’s still available and book a time to inspect and test drive.'],
+          ['Inspect and test drive', 'See it in person at our Tarneit yard. Bring a mechanic if you like, or ask about our workshop.'],
+          ['Drive away', 'Trade in your old car, sort the paperwork with us, and drive home in your new one.'],
+        ].map(([t, d], i) => (
+          <li class="reveal flex gap-6 rounded-[var(--radius-card)] border border-line bg-white p-6 sm:p-8">
+            <span class="grid size-12 shrink-0 place-items-center rounded-full bg-ink font-display text-gold">{i + 1}</span>
+            <div>
+              <h3 class="font-body text-xl font-semibold tracking-tight">{t}</h3>
+              <p class="mt-2 leading-relaxed text-ink/75">{d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- WORKSHOP -->
+  <section class="bg-ink py-20 text-paper sm:py-28" aria-labelledby="workshop-title">
+    <div class="container-x">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-2xl">
+          <p class="eyebrow text-gold">The workshop</p>
+          <h2 id="workshop-title" class="mt-4 text-4xl sm:text-5xl">Servicing &amp; repairs in Tarneit.</h2>
+          <p class="mt-5 text-lg text-chrome">The same team that prepares our cars can look after yours, whether you bought it from us or not.</p>
+        </div>
+        <a href="/services" class="btn btn-ghost-light self-start lg:self-auto">All workshop services <Icon name="arrow" class="size-4" /></a>
+      </div>
+      <ul class="mt-12 divide-y divide-white/10 border-y border-white/10">
+        {SERVICES.map((s) => (
+          <li>
+            <a href={`/services/${s.slug}`} class="group grid items-center gap-2 py-6 sm:grid-cols-[1fr_1.4fr_auto] sm:gap-8">
+              <h3 class="text-2xl transition-colors group-hover:text-gold">{s.name}</h3>
+              <p class="text-chrome">{s.short}</p>
+              <Icon name="arrow" class="hidden size-6 text-gold transition-transform group-hover:translate-x-1 sm:block" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- AREAS -->
+  <section class="container-x py-20 sm:py-24" aria-labelledby="areas-title">
+    <div class="grid gap-10 lg:grid-cols-2 lg:items-center">
+      <div>
+        <p class="eyebrow text-gold-ink">Local to the west</p>
+        <h2 id="areas-title" class="mt-4 text-3xl sm:text-4xl">Serving Wyndham and Melbourne’s western suburbs.</h2>
+        <p class="mt-5 max-w-lg text-lg leading-relaxed text-ink/75">Our yard and workshop are on {SITE.address.street}, {SITE.address.suburb}. Most of our customers come from just down the road.</p>
+      </div>
+      <ul class="flex flex-wrap gap-2">
+        {SITE.serviceAreas.map((a) => <li class="rounded-full border border-line bg-white px-4 py-2 text-sm font-medium">{a}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <Faq faqs={faqs} />
+  <CtaBand />
+</BaseLayout>

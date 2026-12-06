@@ -1,0 +1,12 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import AdminApp from '../../components/admin/AdminApp';
+import { readInventory, storageConfigured } from '../../lib/inventory-store';
+
+export const prerender = false;
+// Auth is enforced in src/middleware.ts.
+const vehicles = await readInventory();
+---
+<AdminLayout title="Inventory">
+  <AdminApp client:load initialVehicles={vehicles} storageReady={storageConfigured()} />
+</AdminLayout>

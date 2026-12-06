@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import VehicleCard from '../../components/VehicleCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { readInventory } from '../../lib/inventory-store';
+import { formatPrice, publicVehicles, vehicleSlug, vehicleTitle } from '../../lib/vehicles';
+import { breadcrumbSchema } from '../../lib/schema';
+import { SITE } from '../../lib/site';
+import { cachePublic } from '../../lib/http';
+
+export const prerender = false;
+cachePublic(Astro.response.headers);
+
+const all = publicVehicles(await readInventory());
+const q = Astro.url.searchParams;
+const filters = {
+  make: q.get('make') ?? '',
+  body: q.get('body') ?? '',
+  fuel: q.get('fuel') ?? '',
+  trans: q.get('trans') ?? '',
+  maxPrice: Number(q.get('maxPrice')) || 0,
+  sort: q.get('sort') ?? 'featured',
+};
+const hasFilters = Boolean(filters.make || filters.body || filters.fuel || filters.trans || filters.maxPrice);
+
+const SORTS: Record<string, { label: string; fn: (a: (typeof all)[number], b: (typeof all)[number]) => number }> = {
+  featured: { label: 'Featured', fn: () => 0 },
+  'price-asc': { label: 'Price: low to high', fn: (a, b) => a.price - b.price },
+  'price-desc': { label: 'Price: high to low', fn: (a, b) => b.price - a.price },
+  'km-asc': { label: 'Lowest kilometres', fn: (a, b) => a.odometer - b.odometer },
+  'year-desc': { label: 'Newest first', fn: (a, b) => b.year - a.year },
+};
+
+const results = all
+  .filter((v) => !filters.make || v.make === filters.make)
+  .filter((v) => !filters.body || v.bodyType === filters.body)
+  .filter((v) => !filters.fuel || v.fuelType === filters.fuel)
+  .filter((v) => !filters.trans || v.transmission === filters.trans)
+  .filter((v) => !filters.maxPrice || v.price <= filters.maxPrice)
+  .sort((SORTS[filters.sort] ?? SORTS.featured!).fn);
+
+const uniq = (xs: string[]) => [...new Set(xs)].sort();
+const options = {
+  make: uniq(all.map((v) => v.make)),
+  body: uniq(all.map((v) => v.bodyType)),
+  fuel: uniq(all.map((v) => v.fuelType)),
+  trans: uniq(all.map((v) => v.transmission)),
+};
+const PRICE_STEPS = [10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000];
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Cars for sale', href: '/inventory' },
+];
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: all.map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}/inventory/${vehicleSlug(v)}`, name: vehicleTitle(v) })),
+};
+const selectCls = 'field min-h-12 py-2.5';
+---
+<BaseLayout
+  title={`Used Cars for Sale Tarneit | ${all.length} in Stock | Crown Auto Trading`}
+  description={`Browse ${all.length} quality used cars for sale in Tarneit, Melbourne’s west: SUVs, utes, sedans and hatchbacks with clear pricing. Trade-ins welcome. Call ${SITE.phone}.`}
+  canonicalPath="/inventory"
+  noindex={hasFilters}
+  schema={[breadcrumbSchema(crumbs), itemList]}
+>
+  <PageHero
+    eyebrow={`${all.length} cars in stock`}
+    title="Used cars for sale in Tarneit"
+    lead="Every car is listed with its price, kilometres and key specs. See something you like? Call or text to check it’s here and book a test drive."
+    crumbs={crumbs}
+  />
+
+  <section class="container-x py-12 sm:py-16">
+    <form method="get" class="grid gap-3 rounded-[var(--radius-card)] border border-line bg-white p-4 sm:grid-cols-3 lg:grid-cols-[repeat(5,1fr)_auto_auto]" aria-label="Filter cars">
+      <div>
+        <label for="f-make" class="sr-only">Make</label>
+        <select id="f-make" name="make" class={selectCls}><option value="">All makes</option>{options.make.map((o) => <option selected={o === filters.make}>{o}</option>)}</select>
+      </div>
+      <div>
+        <label for="f-body" class="sr-only">Body type</label>
+        <select id="f-body" name="body" class={selectCls}><option value="">All body types</option>{options.body.map((o) => <option selected={o === filters.body}>{o}</option>)}</select>
+      </div>
+      <div>
+        <label for="f-price" class="sr-only">Max price</label>
+        <select id="f-price" name="maxPrice" class={selectCls}><option value="">Any price</option>{PRICE_STEPS.map((p) => <option value={p} selected={p === filters.maxPrice}>Under {formatPrice(p)}</option>)}</select>
+      </div>
+      <div>
+        <label for="f-fuel" class="sr-only">Fuel</label>
+        <select id="f-fuel" name="fuel" class={selectCls}><option value="">Any fuel</option>{options.fuel.map((o) => <option selected={o === filters.fuel}>{o}</option>)}</select>
+      </div>
+      <div>
+        <label for="f-sort" class="sr-only">Sort by</label>
+        <select id="f-sort" name="sort" class={selectCls}>{Object.entries(SORTS).map(([k, s]) => <option value={k} selected={k === filters.sort}>{s.label}</option>)}</select>
+      </div>
+      <button class="btn btn-ink">Show cars</button>
+      {hasFilters && <a href="/inventory" class="btn btn-ghost-dark">Clear</a>}
+    </form>
+
+    <p class="mt-8 text-sm text-stone" role="status">
+      Showing <strong class="text-ink">{results.length}</strong> of {all.length} cars
+    </p>
+
+    {results.length ? (
+      <div class="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        {results.map((v, i) => <VehicleCard vehicle={v} priority={i < 2} headingLevel="h2" />)}
+      </div>
+    ) : (
+      <div class="mt-6 rounded-[var(--radius-card)] border border-dashed border-line p-12 text-center">
+        <h2 class="text-2xl">No cars match those filters</h2>
+        <p class="mt-3 text-stone">We get new stock in all the time. Tell us what you’re after and we’ll keep an eye out.</p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <a href="/inventory" class="btn btn-ink">See all cars</a>
+          <a href={SITE.phoneHref} class="btn btn-ghost-dark"><Icon name="phone" class="size-4" />{SITE.phone}</a>
+        </div>
+      </div>
+    )}
+  </section>
+
+  <CtaBand title="Can’t see your car?" text="Tell us the make, model and budget you’re after. We source cars regularly and can let you know when the right one comes in." />
+</BaseLayout>

@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { SERVICES } from '../../data/services';
+import { breadcrumbSchema } from '../../lib/schema';
+import { SITE } from '../../lib/site';
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Workshop', href: '/services' },
+];
+---
+<BaseLayout
+  title="Car Service & Mechanic Tarneit | Workshop | Crown Auto Trading"
+  description={`Car servicing and repairs in Tarneit: log book servicing, mechanical repairs, roadworthy certificates, pre-purchase inspections and trade-ins. Call ${SITE.phone}.`}
+  schema={[breadcrumbSchema(crumbs)]}
+>
+  <PageHero
+    eyebrow="The workshop"
+    title="Servicing, repairs & roadworthies in Tarneit"
+    lead="Our own workshop prepares every car we sell, and it looks after local drivers’ cars too. Honest advice, a quote before we start, and no dealership mark-up."
+    crumbs={crumbs}
+  >
+    <div class="rise-3 mt-8 flex flex-wrap gap-3">
+      <a href={SITE.phoneHref} class="btn btn-gold"><Icon name="phone" class="size-4" />Book on {SITE.phone}</a>
+      <a href="/contact" class="btn btn-ghost-light">Send a booking request</a>
+    </div>
+  </PageHero>
+
+  <section class="container-x grid gap-6 py-20 sm:grid-cols-2 sm:py-24 lg:grid-cols-3">
+    {SERVICES.map((s, i) => (
+      <a href={`/services/${s.slug}`} class="group reveal flex flex-col rounded-[var(--radius-card)] border border-line bg-white p-8 transition hover:-translate-y-1 hover:shadow-[0_24px_60px_-28px_rgba(18,16,17,0.4)]">
+        <span class="font-display text-sm text-stone">0{i + 1}</span>
+        <h2 class="mt-8 text-2xl">{s.name}</h2>
+        <p class="mt-3 leading-relaxed text-ink/75">{s.short}</p>
+        <ul class="mt-6 space-y-2 text-sm text-ink/80">
+          {s.includes.slice(0, 3).map((x) => <li class="flex gap-2"><Icon name="check" class="size-4 shrink-0 text-gold-ink" />{x}</li>)}
+        </ul>
+        <span class="mt-auto inline-flex items-center gap-2 pt-8 text-sm font-semibold">Learn more <Icon name="arrow" class="size-4 transition-transform group-hover:translate-x-1" /></span>
+      </a>
+    ))}
+    <a href="/sell-your-car" class="group reveal flex flex-col rounded-[var(--radius-card)] bg-ink p-8 text-paper">
+      <span class="font-display text-sm text-chrome">0{SERVICES.length + 1}</span>
+      <h2 class="mt-8 text-2xl">Sell your car</h2>
+      <p class="mt-3 leading-relaxed text-chrome">We buy good-quality used cars. Get a fair offer without the hassle of a private sale.</p>
+      <span class="mt-auto inline-flex items-center gap-2 pt-8 text-sm font-semibold text-gold">Get an offer <Icon name="arrow" class="size-4 transition-transform group-hover:translate-x-1" /></span>
+    </a>
+  </section>
+
+  <CtaBand title="Book your car in." text="Call or text to book a service, repair or roadworthy. Tell us your make, model and kilometres and we’ll give you an idea of cost upfront." />
+</BaseLayout>

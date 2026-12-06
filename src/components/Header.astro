@@ -1,0 +1,86 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { NAV, SITE } from '../lib/site';
+
+interface Props {
+  dark?: boolean;
+}
+const { dark = true } = Astro.props;
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+<header
+  class:list={[
+    'sticky top-0 z-50 border-b backdrop-blur-xl',
+    dark ? 'border-white/8 bg-ink text-paper' : 'border-line bg-paper/90 text-ink',
+  ]}
+>
+  <div class="container-x flex h-[4.5rem] items-center gap-6">
+    <a href="/" class="shrink-0 rounded-lg" aria-label="Crown Auto Trading home">
+      {dark ? <Logo height={56} priority class="h-14 w-auto" /> : <span class="inline-flex rounded-lg bg-ink p-1"><Logo height={48} priority class="h-12 w-auto" /></span>}
+    </a>
+
+    <nav aria-label="Main" class="ml-auto hidden lg:block">
+      <ul class="flex items-center gap-1 text-[0.9375rem] font-medium">
+        {NAV.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class:list={[
+                'rounded-full px-4 py-2 transition-colors',
+                isActive(item.href) ? 'text-gold' : dark ? 'text-paper/80 hover:text-paper' : 'text-ink/75 hover:text-ink',
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <a href={SITE.phoneHref} class:list={['btn hidden sm:inline-flex lg:ml-2', 'btn-gold']}>
+      <Icon name="phone" class="size-4" />
+      {SITE.phone}
+    </a>
+
+    <button
+      type="button"
+      popovertarget="mobile-menu"
+      class:list={['ml-auto grid size-12 place-items-center rounded-full border sm:ml-0 lg:hidden', dark ? 'border-white/15' : 'border-ink/15']}
+      aria-label="Open menu"
+    >
+      <Icon name="menu" />
+    </button>
+  </div>
+
+  <div
+    id="mobile-menu"
+    popover
+    class="m-0 h-dvh max-h-none w-full max-w-none bg-ink p-0 text-paper backdrop:bg-ink/60 lg:hidden"
+  >
+    <div class="container-x flex h-[4.5rem] items-center justify-between">
+      <Logo height={56} class="h-14 w-auto" />
+      <button type="button" popovertarget="mobile-menu" popovertargetaction="hide" class="grid size-12 place-items-center rounded-full border border-white/15" aria-label="Close menu">
+        <Icon name="close" />
+      </button>
+    </div>
+    <nav aria-label="Mobile" class="container-x mt-6">
+      <ul class="divide-y divide-white/10 border-y border-white/10">
+        {[{ href: '/', label: 'Home' }, ...NAV].map((item) => (
+          <li>
+            <a href={item.href} class="flex items-center justify-between py-5 font-display text-2xl tracking-tight">
+              {item.label}
+              <Icon name="arrow" class="size-5 text-gold" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-8 grid gap-3">
+        <a href={SITE.phoneHref} class="btn btn-gold w-full"><Icon name="phone" class="size-4" /> Call {SITE.phone}</a>
+        <a href={SITE.mapsUrl} class="btn btn-ghost-light w-full" target="_blank" rel="noopener"><Icon name="pin" class="size-4" /> Directions</a>
+      </div>
+    </nav>
+  </div>
+</header>

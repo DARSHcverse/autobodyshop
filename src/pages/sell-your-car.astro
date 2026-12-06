@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+import { SITE } from '../lib/site';
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Sell your car', href: '/sell-your-car' },
+];
+const faqs = [
+  { q: 'What cars do you buy?', a: 'We’re interested in good-quality used cars, SUVs, utes and vans. Send us the details and we’ll tell you straight away whether it’s a fit.' },
+  { q: 'Do I need a roadworthy to sell to you?', a: 'No. When you sell to a licensed dealer, you don’t need to supply a roadworthy certificate.' },
+  { q: 'I still owe money on the car. Can I still sell it?', a: 'Usually, yes. We confirm the payout amount with your lender and settle it as part of the sale.' },
+  { q: 'What do I need to bring?', a: 'Your driver’s licence, the registration papers, service books, all keys, and loan details if money is owed on the car.' },
+];
+---
+<BaseLayout
+  title="Sell Your Car Tarneit | We Buy Cars | Crown Auto Trading"
+  description={`Sell your car in Tarneit without the hassle. Fair offer, no roadworthy needed, finance payouts and paperwork handled. Call ${SITE.phone}.`}
+  schema={[breadcrumbSchema(crumbs), faqSchema(faqs)]}
+>
+  <PageHero
+    eyebrow="We buy cars"
+    title="Sell your car without the hassle."
+    lead="Skip the listing fees, the no-shows and the strangers test-driving your car. Tell us what you’ve got and we’ll make you a fair offer."
+    crumbs={crumbs}
+  />
+
+  <section class="container-x grid gap-12 py-20 sm:py-24 lg:grid-cols-[0.9fr_1.1fr]">
+    <div>
+      <h2 class="text-3xl sm:text-4xl">How it works</h2>
+      <ol class="mt-10 space-y-8">
+        {[
+          ['Send us the details', 'Make, model, year, kilometres and a few photos if you can. Use the form or text us.'],
+          ['Get an offer', 'We’ll come back with a fair offer, or ask to see the car in person at our Tarneit yard.'],
+          ['Get paid', 'We handle the paperwork and any finance payout. You hand over the keys.'],
+        ].map(([t, d], i) => (
+          <li class="flex gap-5">
+            <span class="grid size-12 shrink-0 place-items-center rounded-full bg-ink font-display text-gold">{i + 1}</span>
+            <div><h3 class="font-body text-xl font-semibold tracking-tight">{t}</h3><p class="mt-1.5 leading-relaxed text-ink/75">{d}</p></div>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-12 rounded-[var(--radius-card)] bg-paper-2 p-6">
+        <h3 class="font-body text-lg font-semibold">Faster on the phone?</h3>
+        <p class="mt-1 text-ink/75">Text a few photos and the kilometres to <a href={SITE.smsHref} class="font-semibold underline">{SITE.phone}</a>.</p>
+      </div>
+    </div>
+    <div class="rounded-[var(--radius-card)] border border-line bg-white p-6 sm:p-10">
+      <h2 class="text-2xl">Get an offer</h2>
+      <p class="mt-2 mb-8 text-stone">Include the year, make, model, kilometres and condition.</p>
+      <EnquiryForm topic="Selling my car" id="sell" />
+    </div>
+  </section>
+
+  <section class="bg-ink py-16 text-paper">
+    <div class="container-x grid gap-8 sm:grid-cols-3">
+      {[
+        ['shield', 'No roadworthy needed', 'Dealers don’t need an RWC to buy your car.'],
+        ['dollar', 'Finance paid out', 'We settle any money still owed with your lender.'],
+        ['swap', 'Or trade it in', 'Put the value towards one of our cars.'],
+      ].map(([icon, t, d]) => (
+        <div class="flex gap-4">
+          <Icon name={icon as 'shield'} class="size-7 shrink-0 text-gold" />
+          <div><h2 class="font-body text-lg font-semibold tracking-tight">{t}</h2><p class="mt-1 text-chrome">{d}</p></div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <Faq faqs={faqs} title="Selling your car: common questions" />
+</BaseLayout>

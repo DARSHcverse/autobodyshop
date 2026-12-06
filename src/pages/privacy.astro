@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { SITE, fullAddress } from '../lib/site';
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Privacy', href: '/privacy' },
+];
+---
+<BaseLayout title="Privacy Policy | Crown Auto Trading" description="How Crown Auto Trading collects, uses and protects your personal information.">
+  <PageHero eyebrow="Legal" title="Privacy policy" crumbs={crumbs} />
+  <section class="container-x py-16">
+    <div class="prose-crown">
+      <p><em>Last updated: December 2026.</em></p>
+      <h2>What we collect</h2>
+      <p>When you send an enquiry through this website, we collect the details you give us: your name, phone number, email address (if provided), and any information about your vehicle or what you’re looking for.</p>
+      <h2>How we use it</h2>
+      <p>We use your details only to respond to your enquiry, arrange inspections, test drives, appraisals or bookings, and to complete any sale or service you go ahead with. We don’t sell your information or use it for unrelated marketing.</p>
+      <h2>How it’s handled</h2>
+      <p>Enquiries are delivered to us by email through a secure email provider. This website does not use advertising or tracking cookies. If you choose to load the map on our contact page, Google may set its own cookies under its privacy policy.</p>
+      <h2>Access and correction</h2>
+      <p>You can ask to see, correct or delete the personal information we hold about you at any time by contacting us.</p>
+      <h2>Contact</h2>
+      <p>{SITE.legalName}, {fullAddress}. Phone <a href={SITE.phoneHref}>{SITE.phone}</a>, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+    </div>
+  </section>
+</BaseLayout>

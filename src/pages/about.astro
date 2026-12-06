@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { breadcrumbSchema } from '../lib/schema';
+import { SITE } from '../lib/site';
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'About', href: '/about' },
+];
+const values = [
+  ['shield', 'Straight answers', 'Clear prices, honest history and no pressure. If a car isn’t right for you, we’ll say so.'],
+  ['wrench', 'Our own workshop', 'Cars are checked and prepared by our own team, who can keep looking after yours afterwards.'],
+  ['pin', 'Local to the west', 'We live and work in Wyndham. Our reputation is built one neighbour at a time.'],
+] as const;
+---
+<BaseLayout
+  title="About Crown Auto Trading | Used Car Dealer & Workshop Tarneit"
+  description="Crown Auto Trading is a used car dealer and workshop in Tarneit, Melbourne’s west. Quality cars, honest advice and servicing under one roof."
+  schema={[breadcrumbSchema(crumbs)]}
+>
+  <PageHero
+    eyebrow="About us"
+    title="A local car yard that does things properly."
+    lead="Crown Auto Trading is a used car dealer and workshop on Corners Drive in Tarneit. We buy, sell, trade and service cars for drivers across Melbourne’s west."
+    crumbs={crumbs}
+  />
+
+  <section class="container-x grid gap-14 py-20 sm:py-28 lg:grid-cols-2">
+    <div class="prose-crown">
+      <h2 class="!mt-0">Why we do it</h2>
+      <p>Buying a used car shouldn’t feel like a gamble. We started Crown Auto Trading to give people in Tarneit and the surrounding suburbs a better option: a yard where the cars are well chosen, the prices are clear, and there’s a real workshop behind every sale.</p>
+      <p>Because we service and repair cars as well as sell them, we know what to look for, and what to walk away from, when we buy stock. And once you’ve bought from us, we’re just down the road for your next service.</p>
+    </div>
+    <ul class="grid gap-4">
+      {values.map(([icon, t, d]) => (
+        <li class="reveal flex gap-5 rounded-[var(--radius-card)] border border-line bg-white p-7">
+          <span class="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-gold"><Icon name={icon} class="size-5" /></span>
+          <div><h3 class="font-body text-xl font-semibold tracking-tight">{t}</h3><p class="mt-1.5 leading-relaxed text-ink/75">{d}</p></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <CtaBand title={`Drop in and say g’day.`} text={`We’re at ${SITE.address.street}, ${SITE.address.suburb}, open Monday to Saturday. Sundays by appointment.`} />
+</BaseLayout>

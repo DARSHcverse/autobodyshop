@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+<BaseLayout title="Page not found | Crown Auto Trading" description="Sorry, we couldn’t find that page." noindex>
+  <section class="bg-ink text-paper">
+    <div class="container-x py-28 text-center sm:py-36">
+      <p class="font-display text-8xl text-gold sm:text-9xl">404</p>
+      <h1 class="mt-6 text-3xl sm:text-5xl">This one’s already driven off.</h1>
+      <p class="mx-auto mt-5 max-w-md text-lg text-chrome">The page or car you’re after isn’t here anymore. It may have sold. Have a look at what’s in stock now.</p>
+      <div class="mt-10 flex flex-wrap justify-center gap-3">
+        <a href="/inventory" class="btn btn-gold">See cars for sale <Icon name="arrow" class="size-4" /></a>
+        <a href="/" class="btn btn-ghost-light">Home</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

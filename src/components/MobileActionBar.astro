@@ -1,0 +1,11 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../lib/site';
+---
+<div class="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink/95 p-3 backdrop-blur md:hidden" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))">
+  <div class="grid grid-cols-3 gap-2 text-paper">
+    <a href={SITE.phoneHref} class="btn btn-gold min-h-11 px-2"><Icon name="phone" class="size-4" />Call</a>
+    <a href={SITE.smsHref} class="btn btn-ghost-light min-h-11 px-2"><Icon name="sms" class="size-4" />Text</a>
+    <a href="/inventory" class="btn btn-ghost-light min-h-11 px-2"><Icon name="search" class="size-4" />Cars</a>
+  </div>
+</div>

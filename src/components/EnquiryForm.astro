@@ -1,0 +1,98 @@
+---
+import { SITE } from '../lib/site';
+interface Props {
+  vehicle?: string;
+  topic?: string;
+  id?: string;
+  compact?: boolean;
+}
+const { vehicle = '', topic = 'General enquiry', id = 'enquiry', compact = false } = Astro.props;
+const TOPICS = ['Buying a car', 'Selling my car', 'Trade-in', 'Servicing / repairs', 'Roadworthy certificate', 'Pre-purchase inspection', 'General enquiry'];
+const topics = TOPICS.includes(topic) ? TOPICS : [topic, ...TOPICS];
+---
+<form id={id} class="enquiry-form grid gap-4" method="post" action="/api/enquiry" novalidate>
+  <div class:list={['grid gap-4', !compact && 'sm:grid-cols-2']}>
+    <div>
+      <label class="label" for={`${id}-name`}>Name</label>
+      <input class="field" id={`${id}-name`} name="name" autocomplete="name" required minlength="2" maxlength="80" />
+    </div>
+    <div>
+      <label class="label" for={`${id}-phone`}>Phone</label>
+      <input class="field" id={`${id}-phone`} name="phone" type="tel" autocomplete="tel" inputmode="tel" required minlength="8" maxlength="20" />
+    </div>
+  </div>
+  <div>
+    <label class="label" for={`${id}-email`}>Email <span class="font-normal text-stone">(optional)</span></label>
+    <input class="field" id={`${id}-email`} name="email" type="email" autocomplete="email" maxlength="120" />
+  </div>
+  <div>
+    <label class="label" for={`${id}-topic`}>What can we help with?</label>
+    <select class="field" id={`${id}-topic`} name="topic">
+      {topics.map((t) => <option selected={t === topic}>{t}</option>)}
+    </select>
+  </div>
+  {vehicle ? (
+    <input type="hidden" name="vehicle" value={vehicle} />
+  ) : (
+    <div>
+      <label class="label" for={`${id}-vehicle`}>Your car or the car you’re after <span class="font-normal text-stone">(optional)</span></label>
+      <input class="field" id={`${id}-vehicle`} name="vehicle" maxlength="160" placeholder="e.g. 2018 Toyota Corolla, 95,000 km" />
+    </div>
+  )}
+  <div>
+    <label class="label" for={`${id}-message`}>Message <span class="font-normal text-stone">(optional)</span></label>
+    <textarea class="field min-h-28" id={`${id}-message`} name="message" rows="4" maxlength="3000"></textarea>
+  </div>
+  <div class="hidden" aria-hidden="true">
+    <label>Company <input name="company" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <button type="submit" class="btn btn-ink w-full sm:w-auto sm:justify-self-start">Send enquiry</button>
+  <p class="form-status text-sm" role="status" aria-live="polite"></p>
+  <p class="text-xs text-stone">We’ll only use your details to reply. See our <a href="/privacy" class="underline">privacy policy</a>. Prefer to talk? Call <a href={SITE.phoneHref} class="font-semibold underline">{SITE.phone}</a>.</p>
+</form>
+
+<script>
+  // Progressive enhancement: submit with fetch and show inline feedback.
+  for (const form of document.querySelectorAll<HTMLFormElement>('form.enquiry-form')) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = form.querySelector<HTMLElement>('.form-status')!;
+      const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      if (!form.checkValidity()) {
+        const bad = form.querySelector<HTMLInputElement>(':invalid');
+        bad?.setAttribute('aria-invalid', 'true');
+        bad?.focus();
+        status.textContent = 'Please add your name and a phone number.';
+        status.className = 'form-status text-sm text-warn';
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const data = (await res.json().catch(() => ({}))) as { error?: string; details?: Record<string, string[]> };
+        if (!res.ok) {
+          for (const name of Object.keys(data.details ?? {})) form.querySelector(`[name="${name}"]`)?.setAttribute('aria-invalid', 'true');
+          throw new Error(data.error ?? 'Something went wrong.');
+        }
+        form.reset();
+        status.textContent = 'Thanks! We’ve got your message and will be in touch shortly.';
+        status.className = 'form-status text-sm font-medium text-ok';
+      } catch (err) {
+        status.textContent = (err as Error).message;
+        status.className = 'form-status text-sm font-medium text-warn';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Send enquiry';
+      }
+    });
+  }
+</script>
+
+<style>
+  .enquiry-form :global([aria-invalid='true']) {
+    border-color: var(--color-warn);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-warn) 20%, transparent);
+  }
+</style>

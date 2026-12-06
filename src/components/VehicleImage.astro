@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import CarSilhouette from './CarSilhouette.astro';
+import type { Vehicle } from '../lib/vehicles';
+import { vehicleTitle } from '../lib/vehicles';
+
+interface Props {
+  vehicle: Vehicle;
+  src?: string | undefined;
+  sizes: string;
+  priority?: boolean;
+  class?: string;
+  alt?: string;
+}
+const { vehicle, src = vehicle.images[0], sizes, priority = false, class: cls = '', alt } = Astro.props;
+---
+{src ? (
+  <Image
+    src={src}
+    alt={alt ?? `${vehicleTitle(vehicle)} for sale in Tarneit`}
+    width={1200}
+    height={900}
+    widths={[400, 640, 960, 1200]}
+    sizes={sizes}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    class:list={['size-full object-cover', cls]}
+  />
+) : (
+  <div class:list={['relative grid size-full place-items-center overflow-hidden bg-ink', cls]} role="img" aria-label={`${vehicleTitle(vehicle)}: photos coming soon`}>
+    <div class="absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(ellipse_at_bottom,rgba(217,169,63,0.18),transparent_70%)]"></div>
+    <CarSilhouette bodyType={vehicle.bodyType} class="relative w-4/5" />
+    <span class="absolute top-3 right-3 rounded-full border border-white/15 px-2.5 py-1 text-[0.65rem] font-semibold tracking-[0.18em] text-chrome uppercase">Photos soon</span>
+  </div>
+)}

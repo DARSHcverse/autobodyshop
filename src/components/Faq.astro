@@ -1,0 +1,26 @@
+---
+interface Props {
+  faqs: { q: string; a: string }[];
+  title?: string;
+}
+const { faqs, title = 'Questions we get asked' } = Astro.props;
+---
+<section class="container-x py-20 sm:py-28" aria-labelledby="faq-title">
+  <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+    <div>
+      <p class="eyebrow text-gold-ink">FAQ</p>
+      <h2 id="faq-title" class="mt-4 text-3xl sm:text-4xl">{title}</h2>
+    </div>
+    <div class="divide-y divide-line border-y border-line">
+      {faqs.map((f) => (
+        <details class="group py-2" name="faq">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-left text-lg font-semibold [&::-webkit-details-marker]:hidden">
+            {f.q}
+            <span class="relative size-5 shrink-0 before:absolute before:inset-x-0 before:top-1/2 before:h-0.5 before:bg-ink after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:bg-ink after:transition group-open:after:scale-y-0" aria-hidden="true"></span>
+          </summary>
+          <p class="pb-5 leading-relaxed text-ink/80">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

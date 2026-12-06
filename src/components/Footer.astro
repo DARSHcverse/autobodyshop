@@ -1,0 +1,65 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { NAV, SITE, fullAddress } from '../lib/site';
+import { SERVICES } from '../data/services';
+const year = new Date().getFullYear();
+---
+<footer class="bg-ink text-paper">
+  <div class="container-x grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+    <div>
+      <Logo height={96} class="h-24 w-auto" />
+      <p class="mt-5 max-w-sm text-sm leading-relaxed text-chrome">
+        Quality used cars, trade-ins and a full workshop under one roof in Tarneit, serving Melbourne’s west.
+      </p>
+    </div>
+
+    <nav aria-label="Footer">
+      <h2 class="font-body text-xs font-semibold tracking-[0.2em] text-gold uppercase">Explore</h2>
+      <ul class="mt-5 space-y-3 text-sm">
+        {NAV.map((n) => <li><a class="link-underline text-paper/85 hover:text-paper" href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-label="Workshop services">
+      <h2 class="font-body text-xs font-semibold tracking-[0.2em] text-gold uppercase">Workshop</h2>
+      <ul class="mt-5 space-y-3 text-sm">
+        {SERVICES.map((s) => <li><a class="link-underline text-paper/85 hover:text-paper" href={`/services/${s.slug}`}>{s.name}</a></li>)}
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="font-body text-xs font-semibold tracking-[0.2em] text-gold uppercase">Visit</h2>
+      <address class="mt-5 space-y-4 text-sm not-italic">
+        <a href={SITE.mapsUrl} target="_blank" rel="noopener" class="flex gap-3 text-paper/85 hover:text-paper">
+          <Icon name="pin" class="mt-0.5 size-4 shrink-0 text-gold" />{fullAddress}
+        </a>
+        <a href={SITE.phoneHref} class="flex gap-3 text-paper/85 hover:text-paper"><Icon name="phone" class="mt-0.5 size-4 shrink-0 text-gold" />{SITE.phone}</a>
+        <a href={`mailto:${SITE.email}`} class="flex gap-3 break-all text-paper/85 hover:text-paper"><Icon name="mail" class="mt-0.5 size-4 shrink-0 text-gold" />{SITE.email}</a>
+      </address>
+      <dl class="mt-6 space-y-1.5 text-sm">
+        {SITE.hours.map((h) => (
+          <div class="flex justify-between gap-4 border-b border-white/8 pb-1.5">
+            <dt class="text-chrome">{h.label}</dt>
+            <dd>{h.display}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+
+  <div class="border-t border-white/8">
+    <div class="container-x flex flex-col gap-3 py-6 text-xs text-chrome md:flex-row md:items-center md:justify-between">
+      <p>
+        © {year} {SITE.legalName}
+        {SITE.abn && <> · ABN {SITE.abn}</>}
+        {SITE.lmct && <> · LMCT {SITE.lmct}</>}
+      </p>
+      <p class="flex flex-wrap gap-x-5 gap-y-2">
+        <a href="/privacy" class="hover:text-paper">Privacy</a>
+        <a href="/sitemap.xml" class="hover:text-paper">Sitemap</a>
+        <span>Website by <a href="https://www.tradewebco.co.uk" target="_blank" rel="noopener" class="text-gold/90 hover:text-gold">Trade Web Co</a></span>
+      </p>
+    </div>
+  </div>
+</footer>
