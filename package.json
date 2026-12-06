@@ -26,8 +26,13 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "zod": "^4.6.7",
+    "path-to-regexp": "^6.3.0"
   }
 }
